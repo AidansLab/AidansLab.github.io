@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About - Aidan's Lab</title>
+    <link rel="icon" href="favicon.ico">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #4d6081;
+            --secondary-color: #1a202c;
+            --accent-color: #718096;
+            --dark-bg: #0f0f0f;
+            --text-light: #e2e8f0;
+            --glass-bg: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--secondary-color) 0%, var(--dark-bg) 100%);
+            color: var(--text-light);
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Conway's Game of Life Background */
+        .bg-animation {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        #gameOfLifeCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Header */
+        .page-header {
+            text-align: center;
+            padding: 5rem 0 2rem;
+        }
+
+        .page-header img {
+            width: 160px;
+            max-width: 40%;
+            height: auto;
+        }
+
+        .page-title {
+            font-size: 3rem;
+            margin: 1rem 0 0.5rem;
+            background: linear-gradient(45deg, var(--accent-color), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                filter: drop-shadow(0 0 20px rgba(113, 128, 150, 0.3));
+            }
+
+            to {
+                filter: drop-shadow(0 0 30px rgba(113, 128, 150, 0.6));
+            }
+        }
+
+        .page-subtitle {
+            font-size: 1.15rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Team member cards */
+        .team {
+            padding: 2rem 0 5rem;
+        }
+
+        .member {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 3rem;
+            align-items: start;
+            margin-bottom: 4rem;
+        }
+
+        .member-photo {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .member-photo img {
+            width: 100%;
+            max-width: 320px;
+            height: auto;
+            border-radius: 20px;
+            border: 3px solid var(--glass-border);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+            object-fit: cover;
+            aspect-ratio: 1 / 1;
+        }
+
+        .member-name {
+            margin-top: 1.25rem;
+            font-size: 1.6rem;
+            background: linear-gradient(45deg, var(--accent-color), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .member-role {
+            color: var(--accent-color);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .member-bio {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 3px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 2rem;
+            line-height: 1.8;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .member-bio:hover {
+            border-color: rgba(113, 128, 150, 0.4);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .member-bio p {
+            margin-bottom: 1.25rem;
+        }
+
+        .member-bio p:last-child {
+            margin-bottom: 0;
+        }
+
+        .member-links {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 0.75rem;
+        }
+
+        .member-links img {
+            width: 32px;
+            height: 32px;
+            filter: brightness(0.85);
+            transition: filter 0.3s ease, transform 0.3s ease;
+        }
+
+        .member-links a:hover img {
+            filter: brightness(1.1);
+            transform: scale(1.1);
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: linear-gradient(45deg, var(--accent-color), var(--primary-color));
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(113, 128, 150, 0.3);
+        }
+
+        .cta-button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(113, 128, 150, 0.4);
+        }
+
+        .back {
+            text-align: center;
+            padding-bottom: 4rem;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .page-title {
+                font-size: 2.25rem;
+            }
+
+            .member {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .member-photo img {
+                max-width: 250px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .fade-in {
+                opacity: 1;
+                transform: none;
+                transition: none;
+            }
+
+            .page-title {
+                animation: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-animation">
+        <canvas id="gameOfLifeCanvas"></canvas>
+    </div>
+
+    <header class="page-header container">
+        <a href="index.html"><img src="imgs/AL_Logo.png" alt="Aidan's Lab"></a>
+        <h1 class="page-title">About Aidan's Lab</h1>
+        <p class="page-subtitle">The people behind the builds, the products, and the experiments.</p>
+    </header>
+
+    <main class="team container">
+        <!-- CEO -->
+        <section class="member fade-in" id="ceo">
+            <div class="member-photo">
+                <img src="imgs/headshot.jpg" alt="Aidan Lee-Calamera">
+                <h2 class="member-name">Aidan Lee-Calamera</h2>
+                <div class="member-role">Founder &amp; Chief Executive Officer</div>
+                <div class="member-links">
+                    <a href="https://www.youtube.com/@Aidans_Lab" target="_blank" rel="noopener">
+                        <img src="imgs/youtube.svg" alt="YouTube">
+                    </a>
+                    <a href="https://github.com/AidansLab" target="_blank" rel="noopener">
+                        <img src="imgs/github.svg" alt="GitHub">
+                    </a>
+                </div>
+            </div>
+            <div class="member-bio">
+                <p>Mechatronics has always captivated me, offering the perfect blend of hands-on work: woodworking,
+                    metalworking, designing and 3D printing mechanical parts, and designing and soldering circuits. From
+                    a young age I was fascinated by the inner workings of household devices, often disassembling them
+                    to understand their mechanisms and electronics, then improving their functionality, or even bringing
+                    discarded and broken items back to life.</p>
+                <p>The biggest project I have undertaken was a two-year build of a 1:1 life-sized, fully working K9
+                    from Doctor Who. I started the project in 2016, using scavenged hoverboard parts for its wheels and
+                    a custom two-axis metal armature for its tail.</p>
+                <p>Throughout my journey as a builder, tinkerer, and designer, three projects stand out: a custom
+                    designed and built guitar, a nuclear fusor which I exhibited at Open Sauce (a maker fair in San
+                    Francisco), and the 1:1 scale fully functional K9. Today, Aidan's Lab carries that same spirit into
+                    products like the Pip-Cam.</p>
+            </div>
+        </section>
+
+        <!-- CLO -->
+        <section class="member fade-in" id="clo">
+            <div class="member-photo">
+                <img src="imgs/CLO.jpg" alt="Mark Topchik">
+                <h2 class="member-name">Mark Topchik</h2>
+                <div class="member-role">Chief Legal Officer</div>
+            </div>
+            <div class="member-bio">
+                <!-- TODO: Replace with Mark's own bio -->
+                <p>Mark Topchik serves as Chief Legal Officer of Aidan's Lab, overseeing the legal side of the business
+                    so the lab can stay focused on building.</p>
+                <p>Mark handles contracts, compliance, and intellectual property matters, helping bring products like
+                    the Pip-Cam from the workbench to customers with confidence.</p>
+            </div>
+        </section>
+    </main>
+
+    <div class="back">
+        <a href="index.html" class="cta-button">Back to Home</a>
+    </div>
+
+    <script>
+        // Conway's Game of Life background (same as homepage)
+        class GameOfLife {
+            constructor(canvas) {
+                this.canvas = canvas;
+                this.ctx = canvas.getContext('2d');
+                this.cellSize = 8;
+                this.resize();
+                this.animate();
+                window.addEventListener('resize', () => this.resize());
+            }
+
+            resize() {
+                this.canvas.width = window.innerWidth;
+                this.canvas.height = window.innerHeight;
+                this.cols = Math.floor(this.canvas.width / this.cellSize);
+                this.rows = Math.floor(this.canvas.height / this.cellSize);
+                this.init();
+            }
+
+            init() {
+                this.grid = [];
+                this.nextGrid = [];
+                for (let x = 0; x < this.cols; x++) {
+                    this.grid[x] = [];
+                    this.nextGrid[x] = [];
+                    for (let y = 0; y < this.rows; y++) {
+                        this.grid[x][y] = Math.random() > 0.85 ? 1 : 0;
+                        this.nextGrid[x][y] = 0;
+                    }
+                }
+            }
+
+            countNeighbors(x, y) {
+                let count = 0;
+                for (let i = -1; i <= 1; i++) {
+                    for (let j = -1; j <= 1; j++) {
+                        if (i === 0 && j === 0) continue;
+                        const nx = (x + i + this.cols) % this.cols;
+                        const ny = (y + j + this.rows) % this.rows;
+                        count += this.grid[nx][ny];
+                    }
+                }
+                return count;
+            }
+
+            update() {
+                for (let x = 0; x < this.cols; x++) {
+                    for (let y = 0; y < this.rows; y++) {
+                        const n = this.countNeighbors(x, y);
+                        this.nextGrid[x][y] = this.grid[x][y]
+                            ? (n === 2 || n === 3 ? 1 : 0)
+                            : (n === 3 ? 1 : 0);
+                    }
+                }
+                [this.grid, this.nextGrid] = [this.nextGrid, this.grid];
+            }
+
+            draw() {
+                this.ctx.fillStyle = '#000000';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+                this.ctx.fillStyle = '#718096';
+                for (let x = 0; x < this.cols; x++) {
+                    for (let y = 0; y < this.rows; y++) {
+                        if (this.grid[x][y]) {
+                            this.ctx.fillRect(x * this.cellSize, y * this.cellSize, this.cellSize - 1, this.cellSize - 1);
+                        }
+                    }
+                }
+            }
+
+            animate() {
+                this.update();
+                this.draw();
+                setTimeout(() => this.animate(), 150);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new GameOfLife(document.getElementById('gameOfLifeCanvas'));
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('visible');
+                });
+            }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+            document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+        });
+    </script>
+</body>
+
+</html>
